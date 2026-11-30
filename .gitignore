@@ -1,0 +1,11 @@
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.pbo
+*.bisign
+*.bikey
+*.biprivatekey
+*.log
+build/

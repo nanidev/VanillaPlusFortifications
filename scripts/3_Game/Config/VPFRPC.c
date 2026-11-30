@@ -1,0 +1,4 @@
+enum VPFRPC
+{
+	RPC_VPF_SYNC_CONFIG = 849201
+}
