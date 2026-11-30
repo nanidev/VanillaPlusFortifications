@@ -142,7 +142,6 @@ Structure health and costs are defined in `config.cpp` (`DamageSystem` and `Cons
 - Doors and doorway barricades are two stacked halves, each with its own health, so one half can be destroyed while the other stays.
 - Each half's frame dismantles on its own; dismantling the upper frame's base does not return a kit.
 - Doors and barricades stored by a pre-release build may appear the wrong size after updating.
-- The sandbag wall collision is a thin slab; the drawn sandbags are thicker than the solid part.
 
 ---
 
