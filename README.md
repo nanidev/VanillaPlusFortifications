@@ -1,5 +1,7 @@
 # Vanilla+ Modular Fortifications (VPF)
 
+![Vanilla+ Modular Fortifications](images/hero.jpg)
+
 A script-and-config DayZ mod that adds **vanilla-style base-building and urban fortification pieces** you can drop into any map: window and doorway barricades, hinged doors, sandbag walls, plank boards, spike traps and door camo nets.
 
 Everything is built the vanilla way (kits, hologram placement, materials loaded into the frame, a hammer to build) so it feels like part of the game, and nearly every feature can be switched off in a server-side `Config.json`.
