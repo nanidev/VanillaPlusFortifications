@@ -287,7 +287,7 @@ class CfgVehicles
 	{
 		scope = 2;
 		displayName = "Door Kit";
-		descriptionShort = "A two-part door kit. Place it in a doorway: the lower and upper half are built one after the other, each from a long stick and 2 sticks, then hung with 2 nails. Lash on sticks for a stick door, or remove the lash first to upgrade a half with planks or sheet metal. A lock goes on the lower half.";
+		descriptionShort = "A two-part door kit. Place it in a doorway and build the door frame from a long stick and 2 sticks. Then choose a finish for each half: lashed sticks, wooden planks or sheet metal (remove the current finish first if you want to change it). Hang the door with 2 nails. A lock goes on the lower half.";
 	};
 
 	// Structures are vanilla fences (staged construction, material slots, build/dismantle, gate animation, locks), scaled to fit openings.
@@ -3239,7 +3239,7 @@ class CfgVehicles
 	{
 		scope = 2;
 		displayName = "Door";
-		descriptionShort = "A hinged door made of two stacked halves, in three variants: lashed sticks as built, or a wooden or metal door once the lash is removed and planks or sheet metal are applied. Accepts a combination or code lock on the lower half.";
+		descriptionShort = "A hinged door made of two stacked halves. Build the frame first, then choose one finish for each half: lashed sticks, wooden planks or sheet metal. To change a finish, remove the current one first. Accepts a combination or code lock on the lower half.";
 		vpfScaleX = 0.32;
 		vpfScaleY = 0.46;
 		vpfScaleZ = 0.32;

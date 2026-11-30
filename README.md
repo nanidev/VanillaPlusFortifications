@@ -18,7 +18,7 @@ Everything is built the vanilla way (kits, hologram placement, materials loaded 
 |---|---|
 | **Window Barricade** | A stick frame you place against a window, then fill with small planks (or sheet metal) and nails. |
 | **Doorway Barricade** | A full-height barricade made of two stacked halves, built in stages, for sealing a doorway. |
-| **Door** | A two-half hinged door. Built as a lashed-stick door, then upgraded to a **wooden** or **metal** door. Takes a combination or code lock on the lower half. |
+| **Door** | A two-half hinged door. Build the frame first, then choose a finish for each half: **lashed sticks**, **wooden planks** or **sheet metal**. Takes a combination or code lock on the lower half. |
 | **Door camo net** | The vanilla camo net attachment works on VPF doors. |
 | **Sandbag Wall (Low / High)** | Standalone ground walls made from burlap sacks and a shovel. |
 | **Plank Boards** | A single nailed plank (small or full size) you stick over any wall, window or gap. Flimsy by design. |
@@ -50,7 +50,7 @@ Structures can be built indoors (configurable), and doors have a **soft side**: 
 1. Take the kit in your hands. A hologram appears; rotate it with the mouse wheel and place it with the usual placement action.
 2. Window and doorway barricades must be placed in a window or doorway frame. Sandbag walls go on open ground. Plank boards snap flat onto walls and gaps, and need solid wall at both ends when they cross an opening.
 3. **Barricades and doors:** open the placed frame's inventory (or use the vicinity list), load the materials, then build each part with a **hammer** (or hatchet) from the build prompt.
-4. **Doors:** build the lower half, then the upper half. A half can be left as a lashed-stick door, or the lash can be taken down first and replaced with planks or sheet metal. Only one layer can be on a half at a time. Fit a lock on the lower half.
+4. **Doors:** build the door frame first (long stick + 2 sticks), then choose a finish for each half: lashed sticks, wooden planks or sheet metal. Only one finish can be on a half at a time, so remove the current one if you want to change it. Hang the door with nails and fit a lock on the lower half.
 5. Dismantle parts with the matching tool (hammer or hatchet for frames, shovel for sandbags). Taking a kit-based structure down returns the kit.
 
 ### Approximate material costs
