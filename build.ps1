@@ -23,11 +23,16 @@ if (-not (Test-Path $PDrive)) { throw "Drive $PDrive is not mounted. Mount it fr
 if (-not (Test-Path $AddonBuilder)) { throw "AddonBuilder.exe not found at $AddonBuilder" }
 
 New-Item -ItemType Directory -Path $AddonsOut -Force | Out-Null
+# A signature only matches the PBO it was made for, so drop old ones; sign the new PBO afterwards (DSSignFile)
+Get-ChildItem $AddonsOut -Filter *.bisign -ErrorAction SilentlyContinue | Remove-Item -Force
 
-# Only config.cpp, scripts and data go into the PBO
-robocopy $Source $Stage /MIR /XD .git .github .vs .vscode build server /XF *.md *.ps1 LICENSE .gitignore mod.cpp *.pbo /NFL /NDL /NJH /NJS | Out-Null
+# Only config.cpp, scripts and data go into the PBO. The stage is cleared first so files left by older builds (or excluded now) are not packed.
+if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
+robocopy $Source $Stage /MIR /XD .git .github .vs .vscode build server images /XF *.md *.ps1 LICENSE .gitignore mod.cpp *.pbo /NFL /NDL /NJH /NJS | Out-Null
 
+$ErrorActionPreference = "Continue" # AddonBuilder writes an informational line to stderr, which Stop would treat as an error
 & $AddonBuilder $Stage $AddonsOut -packonly -clear "-temp=$Temp" "-prefix=$Name" | Out-Null
+$ErrorActionPreference = "Stop"
 if ($LASTEXITCODE -ne 0) { throw "AddonBuilder failed with exit code $LASTEXITCODE" }
 
 Copy-Item (Join-Path $Source "mod.cpp") $ModOut -Force

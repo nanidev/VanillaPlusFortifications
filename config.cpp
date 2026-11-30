@@ -51,7 +51,7 @@ class CfgMods
 		name = "Vanilla+ Modular Fortifications";
 		credits = "nanidev";
 		author = "nanidev";
-		version = "0.2";
+		version = "1.0.0";
 		extra = 0;
 		type = "mod";
 		dependencies[] = { "Game", "World", "Mission" };

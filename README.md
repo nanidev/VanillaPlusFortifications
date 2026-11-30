@@ -52,7 +52,7 @@ Structures can be built indoors (configurable), and doors have a **soft side**: 
 1. Take the kit in your hands. A hologram appears; rotate it with the mouse wheel and place it with the usual placement action.
 2. Window and doorway barricades must be placed in a window or doorway frame. Sandbag walls go on open ground. Plank boards snap flat onto walls and gaps, and need solid wall at both ends when they cross an opening.
 3. **Barricades and doors:** open the placed frame's inventory (or use the vicinity list), load the materials, then build each part with a **hammer** (or hatchet) from the build prompt.
-4. **Doors:** build the door frame first (long stick + 2 sticks), then choose a finish for each half: lashed sticks, wooden planks or sheet metal. Only one finish can be on a half at a time, so remove the current one if you want to change it. Hang the door with nails and fit a lock on the lower half.
+4. **Doors:** build the door frame first (long stick + 2 sticks), then choose a finish for each half: lashed sticks, wooden planks or sheet metal. Only one finish can be on a half at a time, so remove the current one (for example the stick lash) if you want to change it. Hang the door with 2 nails, then fit a lock on the lower half.
 5. Dismantle parts with the matching tool (hammer or hatchet for frames, shovel for sandbags). Taking a kit-based structure down returns the kit.
 
 ### Approximate material costs
@@ -61,12 +61,14 @@ Exact numbers live in `config.cpp` and can be changed by server owners who repac
 
 | Structure | Cost |
 |---|---|
-| Window Barricade (wood) | 8 small planks, 8 nails |
-| Window Barricade (metal) | 4 small planks, 4 sheet metal, 10 nails |
-| Doorway Barricade (wood) | 4 small planks, 8 nails |
-| Doorway Barricade (metal) | 2 small planks, 2 sheet metal, 10 nails |
-| Door (wood, both halves) | frame sticks and rope as listed on the kit, 6 small planks, 4 nails (plus hinge nails) |
-| Door (metal, both halves) | frame sticks and rope as listed on the kit, 2 sheet metal, 6 nails (plus hinge nails) |
+| Window Barricade (wood) | 1 Wooden Log, 8 small planks, 8 nails |
+| Window Barricade (metal) | 1 Wooden Log, 4 small planks, 4 sheet metal, 10 nails |
+| Doorway Barricade (wood) | 1 Wooden Log, 4 small planks, 8 nails |
+| Doorway Barricade (metal) | 1 Wooden Log, 2 small planks, 2 sheet metal, 10 nails |
+| Door frame | 1 Long Wooden Stick, 2 Wooden Sticks |
+| Door lash finish (lower half; upper half follows automatically) | 4 Long Wooden Sticks, 5 Wooden Sticks |
+| Door (wood) | 6 small planks (3 per half), 4 nails, plus 2 nails to hang it |
+| Door (metal) | 2 sheet metal, 6 nails, plus 2 nails to hang it |
 
 ### Raiding
 
