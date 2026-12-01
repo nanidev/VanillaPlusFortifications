@@ -10,6 +10,7 @@ Everything is built the vanilla way (kits, hologram placement, materials loaded 
 - **Game version:** DayZ 1.30 or newer
 - **Type:** server + client mod (scripts and config only, no custom models or textures)
 - **Licence:** MIT (see [LICENSE](LICENSE))
+- **Steam Workshop:** [Vanilla+ Modular Fortifications](https://steamcommunity.com/sharedfiles/filedetails/?id=3848585442)
 - **Support:** [ko-fi.com/nanidev](https://ko-fi.com/nanidev)
 
 ---
@@ -171,7 +172,7 @@ build.ps1         Packs the mod with DayZ Tools
 
 ## Support the mod
 
-VPF is free and open source. If you enjoy it and want to say thanks, you can buy me a coffee on Ko-fi: **[ko-fi.com/nanidev](https://ko-fi.com/nanidev)**. It is never required, and every bug report and kind word helps just as much.
+Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3848585442). VPF is free and open source. If you enjoy it and want to say thanks, you can buy me a coffee on Ko-fi: **[ko-fi.com/nanidev](https://ko-fi.com/nanidev)**. It is never required, and every bug report and kind word helps just as much.
 
 ## Credits
 
