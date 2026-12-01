@@ -32,16 +32,16 @@ class VPF_Construction : Construction
 	}
 
 	// Pieces that arrive fully built (sandbag walls) cannot be built part by part
-	override bool CanBuildPartEx(string partName, ItemBase tool, out EConstructionInfoCategories failureReasonsMask)
+	override bool CanBuildPartEx(string partName, ConstructionPartBuildData data)
 	{
 		VPF_StructureBase owner = VPF_StructureBase.Cast(m_Parent);
 		if (owner && !owner.CanBuildStructurePart(partName))
 		{
-			failureReasonsMask = EConstructionInfoCategories.PART_MISSING_REQUIREMENT;
+			data.m_FailureReasonsMask = EConstructionInfoCategories.PART_MISSING_REQUIREMENT;
 			return false;
 		}
 
-		return super.CanBuildPartEx(partName, tool, failureReasonsMask);
+		return super.CanBuildPartEx(partName, data);
 	}
 
 	// The vanilla frame posts are not part of some looks (sandbags draw their own), so they are hidden together with their collision
