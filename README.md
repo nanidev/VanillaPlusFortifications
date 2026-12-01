@@ -81,10 +81,10 @@ Exact numbers live in `config.cpp` and can be changed by server owners who repac
 
 ### Installation
 
-1. Build or download the mod so you have a folder named `@VanillaPlusFortifications` containing `mod.cpp` and `Addons\VanillaPlusFortifications.pbo`. To build it yourself, see [Building](#building).
+1. Build or download the mod so you have a folder named `@VanillaPlusFortifications` containing `mod.cpp`, `Addons\VanillaPlusFortifications.pbo`, its signature `Addons\VanillaPlusFortifications.pbo.nanidev.bisign` and the public key `keys\nanidev.bikey`. To build it yourself, see [Building](#building).
 2. Copy the folder into your server directory.
 3. Add it to your launch parameters, for example `-mod=@VanillaPlusFortifications`. Clients need the same mod.
-4. If you run BattlEye or signature verification, sign the PBO with your own key (`DSSignFile`) and put the `.bikey` in your server's `keys` folder. No keys are shipped in this repository.
+4. The mod is signed by nanidev. Copy `keys\nanidev.bikey` into your server's `keys` folder (it is also in the mod folder). If you repack the mod yourself, sign the PBO with your own key (`DSSignFile`) and ship your own `.bikey` instead. Private keys (`.biprivatekey`) are never included.
 5. Merge the entries from [`server/types.xml`](server/types.xml) into your mission's `db\types.xml`. Kits are crafted, so everything has `nominal` 0 and nothing spawns naturally; placed structures get a long lifetime so the Central Economy does not clean them up.
 
 Restart the server. On first start it creates:
@@ -165,6 +165,7 @@ mod.cpp           Launcher metadata
 scripts/          Enforce Script (3_Game, 4_World, 5_Mission)
 data/             Hologram materials
 server/types.xml  Economy entries for server owners
+keys/             Public signing key (.bikey) shipped with the mod
 build.ps1         Packs the mod with DayZ Tools
 ```
 
