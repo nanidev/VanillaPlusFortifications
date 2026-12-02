@@ -261,7 +261,8 @@ class VPF_StructureBase : Fence
 		return 2.5 * GetModelScale()[1];
 	}
 
-	// The stacked piece one step above (direction 1) or below (direction -1) this one, of the same kind
+	// The stacked piece one step above (direction 1) or below (direction -1) this one, of the same kind.
+	// Searched in 3D with a tolerance wide enough for the engine's placement snapping; the nearest match wins.
 	VPF_StructureBase FindStackNeighbor(float direction)
 	{
 		if (!IsStacked())
@@ -270,8 +271,10 @@ class VPF_StructureBase : Fence
 		vector target = GetPosition() + Vector(0, direction * GetStackStep(), 0);
 		array<Object> found = new array<Object>;
 		array<CargoBase> proxies = new array<CargoBase>;
-		GetGame().GetObjectsAtPosition(target, 0.6, found, proxies);
+		GetGame().GetObjectsAtPosition3D(target, 0.8, found, proxies);
 
+		VPF_StructureBase best = null;
+		float bestDist = 0.0;
 		foreach (Object candidate : found)
 		{
 			VPF_StructureBase other = VPF_StructureBase.Cast(candidate);
@@ -279,15 +282,22 @@ class VPF_StructureBase : Fence
 				continue;
 
 			vector offset = other.GetPosition() - target;
-			if (Math.AbsFloat(offset[1]) > 0.15)
+			if (Math.AbsFloat(offset[1]) > 0.4)
 				continue;
 
 			offset[1] = 0;
-			if (offset.Length() <= 0.15)
-				return other;
+			float dist = offset.Length();
+			if (dist > 0.4)
+				continue;
+
+			if (!best || dist < bestDist)
+			{
+				best = other;
+				bestDist = dist;
+			}
 		}
 
-		return null;
+		return best;
 	}
 
 	// 0 = stands alone, 1 = lower half, 2 = upper half. Cached because the decoration asks every frame.
@@ -965,14 +975,72 @@ class VPF_Door : VPF_StructureBase
 		return 1;
 	}
 
+	// A door cannot open into a piece that stands in its sweep. The upper half defers to the lower half, which checks the whole pair.
+	override bool CanOpenFence()
+	{
+		if (!super.CanOpenFence())
+			return false;
+
+		if (IsStackUpper())
+			return true;
+
+		return !VPF_DoorSwing.DoorSweepBlocked(GetPosition(), GetOrientation()[0], GetType());
+	}
+
+	// The lower half that owns the handle and the lock when this is the upper half, otherwise null
+	protected VPF_StructureBase GetOwningHalf()
+	{
+		if (!IsStackUpper())
+			return null;
+
+		return FindStackNeighbor(-1);
+	}
+
+	// The whole door is the interaction target: the upper half's handle is about 2.5 m up, so the distance is measured to the door's base instead
+	override bool HasProperDistance(string selection, PlayerBase player)
+	{
+		if (!player)
+			return false;
+
+		VPF_StructureBase owner = GetOwningHalf();
+		if (owner)
+			return owner.HasProperDistance(selection, player);
+
+		return vector.Distance(GetPosition(), player.GetPosition()) <= 2.8;
+	}
+
+	// Aiming at either half is aiming at the door, so the facing and inside checks follow the lower half
+	override bool IsFacingPlayer(PlayerBase player, string selection)
+	{
+		VPF_StructureBase owner = GetOwningHalf();
+		if (owner)
+			return owner.IsFacingPlayer(player, selection);
+
+		return super.IsFacingPlayer(player, selection);
+	}
+
+	override bool IsFacingCamera(string selection)
+	{
+		VPF_StructureBase owner = GetOwningHalf();
+		if (owner)
+			return owner.IsFacingCamera(selection);
+
+		return super.IsFacingCamera(selection);
+	}
+
+	override bool IsPlayerInside(PlayerBase player, string selection)
+	{
+		VPF_StructureBase owner = GetOwningHalf();
+		if (owner)
+			return owner.IsPlayerInside(player, selection);
+
+		return super.IsPlayerInside(player, selection);
+	}
+
 	// Stick door, per half panel: 4 sharpened stakes standing upright, 5 short sticks woven across them and a rope lashing where the outer stakes meet each stick
 	protected const int VPF_STICK_COUNT = 4;
 	protected const int VPF_BAR_COUNT = 5;
 	protected const int VPF_KNOT_COUNT = 10;
-	// Wooden door: 3 hinge straps on each face (plus a handle plate on each face of the lower half). Metal door: 2 battens on each face.
-	protected const int VPF_WOOD_STRAPS = 6;
-	protected const int VPF_METAL_EXTRAS = 4;
-
 	// Stick door proportions: stake thickness scale (the stick model is about 3 cm across), the gap under the stakes, and how far the woven sticks sit in front of / behind the stake centre line
 	protected const float VPF_STAKE_THICKNESS = 2.5;
 	protected const float VPF_STAKE_LIFT = 0.03;
@@ -1116,6 +1184,12 @@ class VPF_Door : VPF_StructureBase
 		if (IsStackUpper())
 			state += 20;
 
+		if (LowerLayerBuilt())
+			state += 40;
+
+		if (UpperLayerBuilt())
+			state += 80;
+
 		return state;
 	}
 
@@ -1149,7 +1223,7 @@ class VPF_Door : VPF_StructureBase
 		}
 		else if (look == 3)
 		{
-			for (int n = 0; n < VPF_METAL_EXTRAS; n++)
+			for (int n = 0; n < MetalExtraCount(); n++)
 				props.Insert(GetGame().CreateObjectEx("VPF_PropPlank", origin, ECE_LOCAL));
 		}
 
@@ -1170,12 +1244,70 @@ class VPF_Door : VPF_StructureBase
 		}
 	}
 
+	// The lower layer (wall_*_down) owns the lower strap or batten, the upper layer (wall_*_up) the top one, so a half with only its first layer built does not show the top ones
+	protected bool LowerLayerBuilt()
+	{
+		Construction construction = GetConstruction();
+		if (!construction)
+			return false;
+
+		return construction.IsPartConstructed("wall_wood_down") || construction.IsPartConstructed("wall_metal_down");
+	}
+
+	protected bool UpperLayerBuilt()
+	{
+		Construction construction = GetConstruction();
+		if (!construction)
+			return false;
+
+		return construction.IsPartConstructed("wall_wood_up") || construction.IsPartConstructed("wall_metal_up");
+	}
+
+	// Wooden straps sit at 0.17, 0.5 and 0.83 of the panel height
+	protected bool WoodStrapShown(int i)
+	{
+		if (i == 2)
+			return UpperLayerBuilt();
+
+		return LowerLayerBuilt();
+	}
+
+	// Metal battens sit at the bottom (0.09) and the top (0.89) of the panel height
+	protected bool MetalBattenShown(int i)
+	{
+		if (i == 1)
+			return UpperLayerBuilt();
+
+		return LowerLayerBuilt();
+	}
+
+	// Props per wooden door look: two per strap shown (one per face), plus the handle plate on the lower half
 	protected int WoodExtraCount()
 	{
-		if (m_DrawsHandles)
-			return VPF_WOOD_STRAPS + 2;
+		int count = 0;
+		for (int i = 0; i < 3; i++)
+		{
+			if (WoodStrapShown(i))
+				count += 2;
+		}
 
-		return VPF_WOOD_STRAPS;
+		if (m_DrawsHandles)
+			count += 2;
+
+		return count;
+	}
+
+	// Props per metal door look: two per batten shown (one per face)
+	protected int MetalExtraCount()
+	{
+		int count = 0;
+		for (int i = 0; i < 2; i++)
+		{
+			if (MetalBattenShown(i))
+				count += 2;
+		}
+
+		return count;
 	}
 
 	// Door plane facts (probed on the built wooden and metal doors): the panel is about 6 cm thick and spans z -0.028 .. 0.035, hinge at x = -0.62, free edge at x = +0.56.
@@ -1260,11 +1392,16 @@ class VPF_Door : VPF_StructureBase
 	protected void LayoutStraps(array<Object> props, float panelHeight, float halfWidth)
 	{
 		float strapX = (-halfWidth) + 0.27;
+		int p = 0;
 		for (int i = 0; i < 3; i++)
 		{
+			if (!WoodStrapShown(i))
+				continue;
+
 			float strapY = panelHeight * (0.17 + (0.33 * i));
-			PlaceFlat(props.Get(i * 2), DoorPoint(strapX, strapY, 0.036), 1.0, 0.54, 0.1, 0.02, 1.34, 1.25, 0.047);
-			PlaceFlat(props.Get((i * 2) + 1), DoorPoint(strapX, strapY, -0.05), -1.0, 0.54, 0.1, 0.02, 1.34, 1.25, 0.047);
+			PlaceFlat(props.Get(p), DoorPoint(strapX, strapY, 0.036), 1.0, 0.54, 0.1, 0.02, 1.34, 1.25, 0.047);
+			PlaceFlat(props.Get(p + 1), DoorPoint(strapX, strapY, -0.05), -1.0, 0.54, 0.1, 0.02, 1.34, 1.25, 0.047);
+			p += 2;
 		}
 
 		if (!m_DrawsHandles)
@@ -1272,18 +1409,23 @@ class VPF_Door : VPF_StructureBase
 
 		float plateX = halfWidth - 0.11;
 		float plateY = (panelHeight * 0.50) + 0.25;
-		PlaceFlat(props.Get(6), DoorPoint(plateX, plateY, 0.036), 1.0, 0.16, 0.58, 0.02, 1.34, 1.25, 0.047);
-		PlaceFlat(props.Get(7), DoorPoint(plateX, plateY, -0.05), -1.0, 0.16, 0.58, 0.02, 1.34, 1.25, 0.047);
+		PlaceFlat(props.Get(p), DoorPoint(plateX, plateY, 0.036), 1.0, 0.16, 0.58, 0.02, 1.34, 1.25, 0.047);
+		PlaceFlat(props.Get(p + 1), DoorPoint(plateX, plateY, -0.05), -1.0, 0.16, 0.58, 0.02, 1.34, 1.25, 0.047);
 	}
 
 	// Metal door: a wooden batten along the top and the bottom edge on both faces, so the sheets read as nailed to a frame
 	protected void LayoutBattens(array<Object> props, float panelHeight, float halfWidth)
 	{
+		int p = 0;
 		for (int i = 0; i < 2; i++)
 		{
+			if (!MetalBattenShown(i))
+				continue;
+
 			float battenY = panelHeight * (0.09 + (0.80 * i));
-			PlaceFlat(props.Get(i * 2), DoorPoint(0.0, battenY, 0.036 + 0.004), 1.0, 2.0 * halfWidth, 0.14, 0.025, 1.249, 0.2, 0.049);
-			PlaceFlat(props.Get((i * 2) + 1), DoorPoint(0.0, battenY, -0.03 - 0.004), -1.0, 2.0 * halfWidth, 0.14, 0.025, 1.249, 0.2, 0.049);
+			PlaceFlat(props.Get(p), DoorPoint(0.0, battenY, 0.036 + 0.004), 1.0, 2.0 * halfWidth, 0.14, 0.025, 1.249, 0.2, 0.049);
+			PlaceFlat(props.Get(p + 1), DoorPoint(0.0, battenY, -0.03 - 0.004), -1.0, 2.0 * halfWidth, 0.14, 0.025, 1.249, 0.2, 0.049);
+			p += 2;
 		}
 	}
 
@@ -1325,7 +1467,7 @@ class VPF_Door : VPF_StructureBase
 		else if (look == 3)
 		{
 			LayoutBattens(props, panelHeight, halfWidth);
-			next = VPF_METAL_EXTRAS;
+			next = MetalExtraCount();
 		}
 
 		if (m_DrawsHandles)

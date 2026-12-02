@@ -7,6 +7,11 @@ modded class Hologram
 	protected const float VPF_SAME_PLANE_DIST = 0.3;
 
 	protected bool m_VPF_HasValidFrame = false;
+	protected bool m_VPF_SwingCached = false;
+	protected bool m_VPF_SwingBlocked = false;
+	protected vector m_VPF_SwingPos;
+	protected float m_VPF_SwingYaw;
+	protected float m_VPF_SwingTime;
 	protected bool m_VPF_IsWallPlacement = false;
 	protected bool m_VPF_AimedThroughOpening = false;
 	protected bool m_VPF_PlacedThroughOpening = false;
@@ -345,7 +350,7 @@ modded class Hologram
 				if (GetGame().IsDedicatedServer())
 					SetIsColliding(false);
 				else
-					SetIsColliding(!m_VPF_HasValidFrame);
+					SetIsColliding(!m_VPF_HasValidFrame || VPF_SwingBlockedHere(kit));
 
 				return;
 			}
@@ -354,7 +359,7 @@ modded class Hologram
 			if (cfg.AllowBuildInsideBuildings && cfg.RelaxCollisionChecksInsideBuildings)
 			{
 				SetIsFloating(false);
-				SetIsColliding(false);
+				SetIsColliding(VPF_SwingBlockedHere(kit));
 				return;
 			}
 		}
@@ -377,7 +382,27 @@ modded class Hologram
 			return;
 		}
 
-		SetIsColliding(VPF_GroundFootprintBlocked(kit));
+		SetIsColliding(VPF_GroundFootprintBlocked(kit) || VPF_SwingBlockedHere(kit));
+	}
+
+	// True when the door swing rule blocks this pose. The result is reused while the pose barely moves, since the query runs every frame
+	protected bool VPF_SwingBlockedHere(VPF_KitBase kit)
+	{
+		if (!m_Projection)
+			return false;
+
+		vector pos = m_Projection.GetPosition();
+		float yaw = GetProjectionOrientation()[0];
+		float now = GetGame().GetTickTime();
+		if (m_VPF_SwingCached && vector.Distance(pos, m_VPF_SwingPos) < 0.02 && Math.AbsFloat(yaw - m_VPF_SwingYaw) < 0.5 && now - m_VPF_SwingTime < 0.5)
+			return m_VPF_SwingBlocked;
+
+		m_VPF_SwingCached = true;
+		m_VPF_SwingPos = pos;
+		m_VPF_SwingYaw = yaw;
+		m_VPF_SwingTime = now;
+		m_VPF_SwingBlocked = kit.PlacementBlockedBySwing(pos, yaw);
+		return m_VPF_SwingBlocked;
 	}
 
 	protected bool VPF_GroundFootprintBlocked(VPF_KitBase kit)

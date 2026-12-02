@@ -141,6 +141,7 @@ Structure health and costs are defined in `config.cpp` (`DamageSystem` and `Cons
 - **Early release (v1).** Please report bugs on the issue tracker with your server `script_*.log` and, if possible, a screenshot.
 - Placement is validated mainly on the client; the server accepts the position the client sends. A modified client could place VPF pieces somewhere vanilla would refuse. Do not rely on VPF placement for anti-cheat; use your usual BattlEye setup.
 - Doors and doorway barricades are two stacked halves, each with its own health, so one half can be destroyed while the other stays.
+- A door needs its swing clear: a barricade, sandbag wall, plank board or other VPF piece cannot stand in the arc a door sweeps, and a door cannot be placed or opened into one. The hologram turns red and the placement is refused.
 - Each half's frame dismantles on its own; dismantling the upper frame's base does not return a kit.
 - Doors and barricades stored by a pre-release build may appear the wrong size after updating.
 

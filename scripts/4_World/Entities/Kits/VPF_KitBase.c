@@ -30,6 +30,15 @@ class VPF_KitBase : Inventory_Base
 		string structureClass = GetDeployedStructureClass();
 		if (structureClass != "")
 		{
+			// Server backstop for the hologram check. The kit is kept so the player can place it elsewhere.
+			if (PlacementBlockedBySwing(position, orientation[0]))
+			{
+				PlayerBase placer = PlayerBase.Cast(player);
+				if (placer)
+					placer.MessageStatus("Too close to a door: keep the door's swing clear.");
+				return;
+			}
+
 			// Same creation sequence as the vanilla fence kit. The exact hologram pose is applied afterwards so upper-floor pieces stay where they were aimed.
 			Object obj = GetGame().CreateObjectEx(structureClass, position, ECE_PLACE_ON_SURFACE);
 			if (obj)
@@ -57,6 +66,17 @@ class VPF_KitBase : Inventory_Base
 	void ConsumeAfterPlacement()
 	{
 		DeleteSafe();
+	}
+
+	// Only the door kit is a door, so only it checks its own swing
+	bool PlacesDoor()
+	{
+		return false;
+	}
+
+	bool PlacementBlockedBySwing(vector position, float yaw)
+	{
+		return VPF_DoorSwing.PlacementBlocked(GetDeployedStructureClass(), PlacesDoor(), position, yaw);
 	}
 
 	// Structure this kit deploys
@@ -217,6 +237,11 @@ class VPF_DoorKit : VPF_KitBase
 	override string GetDeployedStructureClass()
 	{
 		return "VPF_Door";
+	}
+
+	override bool PlacesDoor()
+	{
+		return true;
 	}
 
 	override string GetModuleId()
