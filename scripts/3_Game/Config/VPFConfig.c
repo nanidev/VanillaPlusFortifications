@@ -68,11 +68,17 @@ class VPFBalanceConfig
 	bool AllowExternalDismantle = false;
 }
 
+class VPFCraftingConfig
+{
+	ref array<string> SmallPlankTools = {"HandSaw", "Hacksaw"};
+}
+
 class VPFConfigData
 {
-	int ConfigVersion = 5;
+	int ConfigVersion = 6;
 	ref VPFModulesConfig Modules = new VPFModulesConfig();
 	ref VPFPlacementConfig Placement = new VPFPlacementConfig();
+	ref VPFCraftingConfig Crafting = new VPFCraftingConfig();
 	ref VPFSpikeTrapConfig SpikeTrap = new VPFSpikeTrapConfig();
 	// Structure health is defined by the DamageSystem in config.cpp, not here
 	ref VPFBalanceConfig RaidingAndBalance = new VPFBalanceConfig();
@@ -104,10 +110,27 @@ class VPFConfig
 			data.Modules = new VPFModulesConfig();
 		if (!data.Placement)
 			data.Placement = new VPFPlacementConfig();
+		if (!data.Crafting)
+			data.Crafting = new VPFCraftingConfig();
+		if (!data.Crafting.SmallPlankTools)
+		{
+			Print("[VPF] Crafting.SmallPlankTools is null; restoring default saws.");
+			data.Crafting = new VPFCraftingConfig();
+		}
 		if (!data.SpikeTrap)
 			data.SpikeTrap = new VPFSpikeTrapConfig();
 		if (!data.RaidingAndBalance)
 			data.RaidingAndBalance = new VPFBalanceConfig();
+
+		for (int i = data.Crafting.SmallPlankTools.Count() - 1; i >= 0; i--)
+		{
+			string tool = data.Crafting.SmallPlankTools[i];
+			if (!GetGame().ConfigIsExisting("CfgVehicles " + tool) || !GetGame().IsKindOf(tool, "Inventory_Base") || GetGame().IsKindOf(tool, "WoodenPlank"))
+			{
+				Print("[VPF] Ignoring invalid Crafting.SmallPlankTools class: " + tool);
+				data.Crafting.SmallPlankTools.Remove(i);
+			}
+		}
 
 		VPFSpikeTrapConfig trap = data.SpikeTrap;
 		trap.BleedChance = Math.Clamp(trap.BleedChance, 0, 1);
@@ -135,7 +158,7 @@ class VPFConfig
 			Print("[VPF] Loaded Config.json.");
 
 			// Older files miss the newer options and still hold removed ones, rewrite them so server owners see the current list
-			if (m_Instance.ConfigVersion < 5)
+			if (m_Instance.ConfigVersion < 6)
 			{
 				// Version 3 made the spike trap gentler: files that still hold the old default damage get the new defaults
 				VPFSpikeTrapConfig trap = m_Instance.SpikeTrap;
@@ -148,9 +171,9 @@ class VPFConfig
 					trap.CreatureDamage = defaults.CreatureDamage;
 				}
 
-				m_Instance.ConfigVersion = 5;
+				m_Instance.ConfigVersion = 6;
 				Save();
-				Print("[VPF] Upgraded Config.json to version 5.");
+				Print("[VPF] Upgraded Config.json to version 6.");
 			}
 		}
 		else

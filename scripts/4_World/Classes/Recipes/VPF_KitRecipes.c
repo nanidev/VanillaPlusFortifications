@@ -145,8 +145,8 @@ class CraftVPFSmallPlank extends RecipeBase
 		m_IngredientDestroy[0] = false;
 		m_IngredientUseSoftSkills[0] = false;
 
-		InsertIngredient(1, "Handsaw");
-		InsertIngredient(1, "Hacksaw");
+		// Recipes are cached before clients receive the server config; filter the tool in CanDo instead.
+		InsertIngredient(1, "Inventory_Base");
 		m_IngredientAddHealth[1] = -2;
 		m_IngredientSetHealth[1] = -1;
 		m_IngredientAddQuantity[1] = 0;
@@ -167,10 +167,18 @@ class CraftVPFSmallPlank extends RecipeBase
 	override bool CanDo(ItemBase ingredients[], PlayerBase player)
 	{
 		// Small planks are WoodenPlanks too but cannot be sawn again
-		if (ingredients[0] && ingredients[0].IsInherited(VPF_SmallPlank))
+		if (!ingredients[0] || !ingredients[1] || ingredients[0].IsInherited(VPF_SmallPlank) || ingredients[1].IsKindOf("WoodenPlank"))
 			return false;
 
-		return VPF_Modules.IsEnabled("WindowBarricades") || VPF_Modules.IsEnabled("PlankByPlankBoarding");
+		if (!VPF_Modules.IsEnabled("PrimitiveDoors") && !VPF_Modules.IsEnabled("WindowBarricades") && !VPF_Modules.IsEnabled("PlankByPlankBoarding"))
+			return false;
+
+		foreach (string tool : VPFConfig.Get().Crafting.SmallPlankTools)
+		{
+			if (GetGame().IsKindOf(ingredients[1].GetType(), tool))
+				return true;
+		}
+		return false;
 	}
 }
 

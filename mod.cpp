@@ -7,4 +7,4 @@ tooltip = "Vanilla-authentic modular base building, stairwell-friendly doors, an
 overview = "A modular, server-owner configurable base-building and urban fortification expansion built on vanilla DayZ aesthetics. Enjoying the mod? Support the author: https://ko-fi.com/nanidev";
 action = "https://github.com/nanidev/VanillaPlusFortifications";
 author = "nanidev";
-version = "1.0.0";
+version = "1.0.1";

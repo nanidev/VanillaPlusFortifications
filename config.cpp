@@ -51,7 +51,7 @@ class CfgMods
 		name = "Vanilla+ Modular Fortifications";
 		credits = "nanidev";
 		author = "nanidev";
-		version = "1.0.0";
+		version = "1.0.1";
 		extra = 0;
 		type = "mod";
 		dependencies[] = { "Game", "World", "Mission" };
@@ -170,7 +170,7 @@ class CfgVehicles
 	{
 		scope = 2;
 		displayName = "Small Plank";
-		descriptionShort = "A plank sawn into short boards. Load it into a window barricade, doorway barricade or door, or combine it with 4 nails to make a nailed small plank board. Sawn from a full plank with a hand saw or hacksaw.";
+		descriptionShort = "A plank sawn into short boards. Load it into a window barricade, doorway barricade or door, or combine it with 4 nails to make a nailed small plank board. Sawing tools are configured by the server.";
 		weight = 500;
 		itemSize[] = { 1, 4 };
 		canBeSplit = 1;

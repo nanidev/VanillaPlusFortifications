@@ -56,7 +56,7 @@ To join, search the DayZ server browser for the server name, or use Direct Conne
 
 | Item | Recipe |
 |---|---|
-| Small Plank (x3) | Wooden Plank + Handsaw or Hacksaw |
+| Small Plank (x3) | Wooden Plank + Hand Saw or Hacksaw (server configurable) |
 | Window Barricade Kit | Long Wooden Stick + Rope |
 | Doorway Barricade Kit | Long Wooden Stick + Rope |
 | Door Kit | Long Wooden Stick + Rope |
@@ -126,6 +126,10 @@ The file is created with defaults and upgraded automatically when the mod update
 |---|---|---|
 | `AllowBuildInsideBuildings` | `true` | Allow placing kits inside buildings. |
 | `RelaxCollisionChecksInsideBuildings` | `true` | Use looser collision checks indoors so the hologram is not constantly red. |
+
+**Crafting**
+
+`SmallPlankTools` defaults to `["HandSaw", "Hacksaw"]`. Set it to the `CfgVehicles` class names of the inventory items allowed to saw full planks into small planks, including modded tools. Derived classes also match. An empty list disables this recipe; plank classes cannot be tools. Invalid classes are logged and ignored. Restart the server after editing.
 
 **SpikeTrap**
 
