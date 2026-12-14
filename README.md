@@ -34,17 +34,18 @@ Structures can be built indoors (configurable), and doors have a **soft side**: 
 
 ## Play on the server
 
-Vanilla+ Modular Fortifications runs on a public server together with Forest Encounters.
+Vanilla+ Modular Fortifications runs on a public server together with Forest Encounters and Last Will To Live.
 
-- **Server name:** Chernarus Survival|Forest Encounters|Vanilla+ Fortifications
-- **Address:** `62.171.136.13:2302`
+- **Server name:** Chernarus Survival | Forest Encounters | Vanilla+ Fortifications
+- ***Address:*** 62.171.136.13:2302
 - **Password:** none
-- **Slots:** 60
+- **Slots:** 100
 
-Subscribe to both mods on the Steam Workshop so your game downloads them automatically. The server uses the Workshop versions, so keep both up to date:
+Subscribe to all mods on the Steam Workshop so your game downloads them automatically. The server uses the Workshop versions, so keep them up to date:
 
-- [Vanilla+ Modular Fortifications](https://steamcommunity.com/sharedfiles/filedetails/?id=3848585442)
 - [Forest Encounters](https://steamcommunity.com/sharedfiles/filedetails/?id=3849437802)
+- [Vanilla+ Modular Fortifications](https://steamcommunity.com/sharedfiles/filedetails/?id=3848585442)
+- [Last Will To Live](https://steamcommunity.com/sharedfiles/filedetails/?id=3852373328)
 
 To join, search the DayZ server browser for the server name, or use Direct Connect with the address above.
 
