@@ -36,7 +36,7 @@ Structures can be built indoors (configurable), and doors have a **soft side**: 
 
 Vanilla+ Modular Fortifications runs on a public server together with Forest Encounters and Last Will To Live.
 
-- **Server name:** Chernarus Survival | Forest Encounters | Vanilla+ Fortifications
+- **Server name:** Chernarus EU | FE | VPF | LWTL
 - ***Address:*** 62.171.136.13:2302
 - **Password:** none
 - **Slots:** 100
